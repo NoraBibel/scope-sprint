@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scope Sprint</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 2rem; line-height: 1.5; }
+  .group-section { margin-bottom: 1.5rem; }
+  .group-section p { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .group-tag {
+    display: inline-block; font-size: 12px; padding: 4px 12px;
+    border-radius: 6px; border: 0.5px solid #ccc; color: #666;
+    margin-right: 6px; margin-bottom: 6px; cursor: pointer;
+    transition: all 0.15s; background: white;
+  }
+  .group-tag:hover { background: #f0efe8; }
+  .group-tag.selected { background: white; border-color: #888; color: #1a1a1a; font-weight: 500; }
+  .q-block {
+    background: white; border: 0.5px solid #ddd;
+    border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .q-label { font-size: 11px; font-weight: 500; color: #999; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .q-title { font-size: 15px; font-weight: 500; color: #1a1a1a; margin-bottom: 4px; }
+  .q-hint { font-size: 13px; color: #666; margin-bottom: 12px; line-height: 1.5; }
+  .q-examples { font-size: 12px; color: #999; margin-bottom: 12px; line-height: 1.6; }
+  .q-examples span { display: block; padding-left: 10px; border-left: 2px solid #e8e7e0; margin-top: 4px; }
+  textarea {
+    width: 100%; min-height: 80px; font-size: 14px; resize: vertical;
+    border: 0.5px solid #ddd; border-radius: 6px; padding: 8px 10px;
+    font-family: inherit; color: #1a1a1a; background: #fafaf8;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { outline: none; border-color: #888; background: white; }
+  .todo-block { margin-top: 0; }
+  .todo-hint { font-size: 12px; color: #999; margin-bottom: 10px; }
+  .todo-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .todo-item input[type="text"] {
+    flex: 1; font-size: 14px; padding: 6px 10px;
+    border: 0.5px solid #ddd; border-radius: 6px;
+    font-family: inherit; color: #1a1a1a; background: #fafaf8;
+    transition: border-color 0.15s;
+  }
+  .todo-item input[type="text"]:focus { outline: none; border-color: #888; background: white; }
+  .todo-item input[type="checkbox"] { margin-top: 8px; flex-shrink: 0; cursor: pointer; }
+  .remove-btn {
+    background: none; border: none; color: #ccc; font-size: 18px;
+    cursor: pointer; padding: 4px; line-height: 1; flex-shrink: 0;
+    transition: color 0.15s; margin-top: 2px;
+  }
+  .remove-btn:hover { color: #888; }
+  .add-btn {
+    font-size: 13px; color: #666; background: none; border: 0.5px solid #ddd;
+    border-radius: 6px; padding: 5px 12px; cursor: pointer;
+    margin-top: 4px; font-family: inherit; transition: all 0.15s;
+  }
+  .add-btn:hover { background: #f0efe8; border-color: #bbb; }
+  .char-count { font-size: 12px; color: #aaa; text-align: right; margin-top: 4px; }
+  .char-count.warn { color: #BA7517; }
+  .complexity-bar { margin-top: 1.5rem; }
+  .complexity-label { font-size: 12px; color: #666; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .bar-track { height: 6px; background: #e8e7e0; border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease, background 0.4s ease; width: 0%; background: #ccc; }
+  .scope-result {
+    background: #f0efe8; border-radius: 12px;
+    padding: 1.25rem; margin-top: 1.5rem; display: none;
+    border: 0.5px solid #ddd;
+  }
+  .scope-result.visible { display: block; }
+  .result-group { font-size: 11px; font-weight: 500; color: #999; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .result-line { font-size: 14px; color: #444; margin-bottom: 8px; line-height: 1.6; }
+  .result-line strong { color: #1a1a1a; font-weight: 500; }
+  .result-todo { font-size: 13px; color: #444; margin-top: 4px; padding-left: 12px; line-height: 1.8; }
+  .actions { display: flex; gap: 10px; margin-top: 1.5rem; flex-wrap: wrap; }
+  button.action {
+    font-size: 14px; padding: 8px 18px; border-radius: 8px;
+    border: 0.5px solid #ccc; background: white; color: #1a1a1a;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  button.action:hover { background: #f0efe8; }
+  button.action.primary { border-color: #888; font-weight: 500; }
+  @media print {
+    body { background: white; padding: 1rem; }
+    .actions, .group-section, .complexity-bar, .add-btn, .remove-btn { display: none !important; }
+    .todo-item input[type="checkbox"] { display: inline; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Scope Sprint</h1>
+  <p class="subtitle">What is our final product – and what is not?<br>Three questions, one decision. ⏱ 30–40 min – right after the first prototyping session.</p>
+
+  <div class="group-section">
+    <p>Which group is filling this in?</p>
+    <span class="group-tag" onclick="selectGroup(this)">Tom, Rita, Rodrigo</span>
+    <span class="group-tag" onclick="selectGroup(this)">Ambra, Shiva, Minji, Sarah</span>
+    <span class="group-tag" onclick="selectGroup(this)">Mio, Sharlotte, Ilia, Sofia</span>
+    <span class="group-tag" onclick="selectGroup(this)">Margherita, Amreen, Koen</span>
+    <span class="group-tag" onclick="selectGroup(this)">Anja, Julia, Sara</span>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Question 1 of 3</div>
+    <div class="q-title">What is your deliverable that stands, hangs, lies or runs in the exhibition – and can be handed to laif as a finished product?</div>
+    <div class="q-hint">Not "a campaign plus a workshop plus a zine." One sentence, one product. If there are multiple parts – which is the core that carries everything else? What could laif actually use after the exhibition?</div>
+    <textarea id="a1" placeholder="Our final product is..." oninput="updateCount('a1','c1'); updateResult(); updateBar()"></textarea>
+    <div class="char-count" id="c1">0 / 140</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Question 2 of 3</div>
+    <div class="q-title">What is consciously not finished?</div>
+    <div class="q-hint">What stays as a concept, sketch or process documentation – and is shown as such, not as a finished product?</div>
+    <textarea id="a2" placeholder="We will show but not finish..." oninput="updateCount('a2','c2'); updateResult(); updateBar()"></textarea>
+    <div class="char-count" id="c2">0 / 120</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Question 3 of 3</div>
+    <div class="q-title">To-do list – what do we need before the exhibition?</div>
+    <div class="q-hint">An imagined to-do list from now until the exhibition. Be as concrete as possible – the more specific, the more useful.</div>
+    <div class="q-examples">
+      Examples – workshop / event format:
+      <span>Write and finalise the workshop script and all exercise cards</span>
+      <span>Run two test sessions with people outside the seminar and document results</span>
+      <span>Design and print all workshop materials – cards, handouts, posters</span>
+      <span>Produce the campaign that invites people to the workshop</span>
+      <span>Prepare exhibition setup – how is the workshop documented in the space?</span>
+      Examples – campaign / social media format:
+      <span>Finalise all visual assets – image series, captions, posting schedule</span>
+      <span>Build and test a landing page or Instagram profile</span>
+      <span>Run one real posting test and document audience reactions</span>
+      <span>Design and print any physical campaign material for the exhibition</span>
+      Examples – physical installation / object format:
+      <span>Source all materials and test construction of the physical object</span>
+      <span>Run at least two user tests – document what people do and say</span>
+      <span>Finalise all text, labelling and contextual material for the exhibition</span>
+      <span>Photograph the prototype for documentation</span>
+      Examples – website / digital product format:
+      <span>Define the core pages and content structure</span>
+      <span>Build a working prototype – even if only two pages are real</span>
+      <span>Test with three people outside the seminar – what confuses them?</span>
+      <span>Prepare a screen or printed mockup for the exhibition</span>
+      Examples – publication / zine format:
+      <span>Finalise all content – texts, images, captions, layout</span>
+      <span>Print a test copy and review it as a physical object</span>
+      <span>Decide print run, paper, binding – get quotes</span>
+      <span>Plan how the zine is presented in the exhibition</span>
+    </div>
+    <div class="todo-block" id="todo-list"></div>
+    <button class="add-btn" onclick="addTodo()">+ Add item</button>
+  </div>
+
+  <div class="complexity-bar">
+    <div class="complexity-label">
+      <span>Scope completeness</span>
+      <span id="complexity-text">Fill in the questions above</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="bar-fill"></div>
+    </div>
+  </div>
+
+  <div class="scope-result" id="scope-result">
+    <div class="result-group" id="result-group-label">Group —</div>
+    <div class="result-line"><strong>Final product:</strong> <span id="r1">—</span></div>
+    <div class="result-line"><strong>Consciously not finished:</strong> <span id="r2">—</span></div>
+    <div class="result-line"><strong>To-do before exhibition:</strong>
+      <div class="result-todo" id="r3">—</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action primary" onclick="window.print()">Print / save as PDF</button>
+    <button class="action" onclick="clearAll()">Clear</button>
+  </div>
+
+</div>
+
+<script>
+let selectedGroup = '';
+let todoCount = 0;
+
+function selectGroup(el) {
+  document.querySelectorAll('.group-tag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedGroup = el.textContent;
+  updateResult();
+}
+
+function updateCount(id, countId) {
+  const el = document.getElementById(id);
+  const count = document.getElementById(countId);
+  const max = id === 'a1' ? 140 : 120;
+  const len = el.value.length;
+  count.textContent = len + ' / ' + max;
+  count.classList.toggle('warn', len > max * 0.85);
+}
+
+function addTodo(value) {
+  todoCount++;
+  const id = 'todo-' + todoCount;
+  const list = document.getElementById('todo-list');
+  const div = document.createElement('div');
+  div.className = 'todo-item';
+  div.id = 'item-' + id;
+  div.innerHTML =
+    '<input type="checkbox" title="Done">' +
+    '<input type="text" id="' + id + '" placeholder="To-do item..." value="' + (value || '') + '" oninput="updateResult()">' +
+    '<button class="remove-btn" onclick="removeTodo(\'item-' + id + '\')" title="Remove">×</button>';
+  list.appendChild(div);
+  updateResult();
+  updateBar();
+}
+
+function removeTodo(itemId) {
+  const el = document.getElementById(itemId);
+  if (el) { el.remove(); updateResult(); updateBar(); }
+}
+
+function updateResult() {
+  const a1 = document.getElementById('a1').value.trim();
+  const a2 = document.getElementById('a2').value.trim();
+  const todos = Array.from(document.querySelectorAll('#todo-list input[type="text"]'))
+    .map(i => i.value.trim()).filter(v => v.length > 0);
+  const result = document.getElementById('scope-result');
+  if (a1 || a2 || todos.length > 0) {
+    result.classList.add('visible');
+    document.getElementById('r1').textContent = a1 || '—';
+    document.getElementById('r2').textContent = a2 || '—';
+    const r3 = document.getElementById('r3');
+    if (todos.length > 0) {
+      r3.innerHTML = todos.map((t, i) => (i+1) + '. ' + t).join('<br>');
+    } else {
+      r3.textContent = '—';
+    }
+    document.getElementById('result-group-label').textContent = selectedGroup || 'Group —';
+  } else {
+    result.classList.remove('visible');
+  }
+}
+
+function updateBar() {
+  const a1 = document.getElementById('a1').value.trim();
+  const a2 = document.getElementById('a2').value.trim();
+  const todos = Array.from(document.querySelectorAll('#todo-list input[type="text"]'))
+    .map(i => i.value.trim()).filter(v => v.length > 0);
+  const filled = (a1 ? 1 : 0) + (a2 ? 1 : 0) + (todos.length > 0 ? 1 : 0);
+  const pct = Math.round((filled / 3) * 100);
+  const bar = document.getElementById('bar-fill');
+  const text = document.getElementById('complexity-text');
+  bar.style.width = pct + '%';
+  if (pct === 0) { bar.style.background = '#ccc'; text.textContent = 'Fill in the questions above'; }
+  else if (pct < 67) { bar.style.background = '#EF9F27'; text.textContent = 'Still defining...'; }
+  else { bar.style.background = '#1D9E75'; text.textContent = 'Scope defined'; }
+}
+
+function clearAll() {
+  document.getElementById('a1').value = '';
+  document.getElementById('a2').value = '';
+  document.getElementById('c1').textContent = '0 / 140';
+  document.getElementById('c2').textContent = '0 / 120';
+  document.getElementById('todo-list').innerHTML = '';
+  document.getElementById('scope-result').classList.remove('visible');
+  document.getElementById('bar-fill').style.width = '0%';
+  document.getElementById('complexity-text').textContent = 'Fill in the questions above';
+  document.querySelectorAll('.group-tag').forEach(t => t.classList.remove('selected'));
+  selectedGroup = '';
+  todoCount = 0;
+}
+
+addTodo();
+addTodo();
+addTodo();
+</script>
+</body>
+</html>
